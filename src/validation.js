@@ -1,6 +1,7 @@
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 /**
  * Validate a contact form submission.
- * Deliberate QA bug: currently allows empty or whitespace-only emails through.
  */
 export function validateContact(payload) {
   const errors = [];
@@ -18,6 +19,12 @@ export function validateContact(payload) {
     errors.push("Message is required");
   }
 
-  // Note: email validation is intentionally missing / buggy for QA testing.
+  const email = typeof payload.email === "string" ? payload.email.trim() : "";
+  if (!email) {
+    errors.push("Email is required");
+  } else if (!EMAIL_PATTERN.test(email)) {
+    errors.push("Email is invalid");
+  }
+
   return { valid: errors.length === 0, errors };
 }
