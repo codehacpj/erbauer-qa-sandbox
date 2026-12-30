@@ -11,24 +11,39 @@
     .price { font-size: 2rem; font-weight: 700; margin: 0.5rem 0; }
     form { display: grid; gap: 0.75rem; max-width: 480px; margin-top: 2rem; }
     input, textarea, button { padding: 0.5rem; font-size: 1rem; }
+    .billing { display: flex; align-items: center; gap: 0.5rem; }
+    .billing button[aria-pressed="true"] { background: #1f2937; color: #fff; }
+    .save { color: #047857; font-weight: 600; }
+    .note { color: #6b7280; font-size: 0.875rem; }
+    #contact-status { min-height: 1.5rem; }
+    #contact-status.error { color: #b91c1c; }
+    #contact-status.success { color: #047857; }
   </style>
 </head>
 <body>
   <h1>Simple, transparent pricing</h1>
+  <div class="billing" role="group" aria-label="Billing period">
+    <button type="button" id="billing-monthly" aria-pressed="true">Monthly</button>
+    <button type="button" id="billing-annual" aria-pressed="false">Annual</button>
+    <span class="save">Save 20%</span>
+  </div>
   <div class="plans">
     <div class="card">
       <h2>Starter</h2>
-      <div class="price">$19/mo</div>
+      <div class="price" data-monthly="19">$19/mo</div>
+      <div class="note" hidden>billed annually</div>
       <p>For small teams getting started.</p>
     </div>
     <div class="card">
       <h2>Pro</h2>
-      <div class="price">$49/mo</div>
+      <div class="price" data-monthly="49">$49/mo</div>
+      <div class="note" hidden>billed annually</div>
       <p>For growing engineering teams.</p>
     </div>
     <div class="card">
-      <h2>Enterprize</h2>
-      <div class="price">$149/mo</div>
+      <h2>Enterprise</h2>
+      <div class="price" data-monthly="149">$149/mo</div>
+      <div class="note" hidden>billed annually</div>
       <p>For organizations with custom security needs.</p>
     </div>
   </div>
@@ -36,9 +51,68 @@
   <h2>Contact Us</h2>
   <form id="contact-form">
     <input name="name" placeholder="Your name" />
-    <input name="email" placeholder="Your email" />
+    <input name="email" type="email" placeholder="Your email" required />
     <textarea name="message" placeholder="How can we help?"></textarea>
     <button type="submit">Send</button>
+    <div id="contact-status" role="status"></div>
   </form>
+
+  <script>
+    (function () {
+      var monthlyBtn = document.getElementById("billing-monthly");
+      var annualBtn = document.getElementById("billing-annual");
+
+      function setBilling(annual) {
+        monthlyBtn.setAttribute("aria-pressed", String(!annual));
+        annualBtn.setAttribute("aria-pressed", String(annual));
+        document.querySelectorAll(".price[data-monthly]").forEach(function (el) {
+          var monthly = Number(el.getAttribute("data-monthly"));
+          el.textContent = annual
+            ? "$" + (monthly * 0.8).toFixed(2) + "/mo"
+            : "$" + monthly + "/mo";
+          el.nextElementSibling.hidden = !annual;
+        });
+      }
+
+      monthlyBtn.addEventListener("click", function () { setBilling(false); });
+      annualBtn.addEventListener("click", function () { setBilling(true); });
+
+      var form = document.getElementById("contact-form");
+      var status = document.getElementById("contact-status");
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var payload = {
+          name: form.elements.name.value,
+          email: form.elements.email.value,
+          message: form.elements.message.value
+        };
+        status.className = "";
+        status.textContent = "Sending...";
+        fetch("/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        })
+          .then(function (res) {
+            return res.json().then(function (data) { return { ok: res.ok, data: data }; });
+          })
+          .then(function (result) {
+            if (result.ok) {
+              status.className = "success";
+              status.textContent = "Thanks! We'll be in touch.";
+              form.reset();
+            } else {
+              status.className = "error";
+              status.textContent = (result.data.errors || ["Something went wrong"]).join(". ");
+            }
+          })
+          .catch(function () {
+            status.className = "error";
+            status.textContent = "Could not send your message. Please try again.";
+          });
+      });
+    })();
+  </script>
 </body>
 </html>
