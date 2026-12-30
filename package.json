@@ -1,0 +1,11 @@
+{
+  "name": "erbauer-qa-sandbox",
+  "version": "1.0.0",
+  "description": "Small pricing & contact app for QA testing Erbauer.AI",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test",
+    "lint": "node --check src/server.js && node --check src/validation.js"
+  }
+}
