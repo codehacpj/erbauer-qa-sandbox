@@ -6,6 +6,6 @@
   "scripts": {
     "start": "node src/server.js",
     "test": "node --test",
-    "lint": "node --check src/server.js && node --check src/validation.js"
+    "lint": "node --check src/server.js && node --check src/validation.js && node --check src/rateLimit.js"
   }
 }
