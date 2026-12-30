@@ -4,28 +4,85 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Acme Cloud — Pricing</title>
+  <script>
+    (function () {
+      var theme = "light";
+      try {
+        var stored = localStorage.getItem("theme");
+        if (stored === "light" || stored === "dark") {
+          theme = stored;
+        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          theme = "dark";
+        }
+      } catch (e) {
+        if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          theme = "dark";
+        }
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; color: #1f2937; }
+    :root {
+      color-scheme: light;
+      --bg: #ffffff;
+      --text: #1f2937;
+      --card-border: #d1d5db;
+      --note: #6b7280;
+      --control-bg: #f3f4f6;
+      --control-text: #1f2937;
+      --control-border: #9ca3af;
+      --control-hover-bg: #e5e7eb;
+      --control-pressed-bg: #1f2937;
+      --control-pressed-text: #ffffff;
+      --save: #047857;
+      --success: #047857;
+      --error: #b91c1c;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #111827;
+      --text: #f3f4f6;
+      --card-border: #374151;
+      --note: #9ca3af;
+      --control-bg: #1f2937;
+      --control-text: #f3f4f6;
+      --control-border: #4b5563;
+      --control-hover-bg: #374151;
+      --control-pressed-bg: #e5e7eb;
+      --control-pressed-text: #111827;
+      --save: #34d399;
+      --success: #34d399;
+      --error: #f87171;
+    }
+    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; background: var(--bg); color: var(--text); }
     .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 2rem 0; }
-    .card { border: 1px solid #d1d5db; border-radius: 8px; padding: 1.5rem; }
+    .card { border: 1px solid var(--card-border); border-radius: 8px; padding: 1.5rem; }
     .price { font-size: 2rem; font-weight: 700; margin: 0.5rem 0; }
     form { display: grid; gap: 0.75rem; max-width: 480px; margin-top: 2rem; }
-    input, textarea, button { padding: 0.5rem; font-size: 1rem; }
+    input, textarea, button { padding: 0.5rem; font-size: 1rem; background: var(--control-bg); color: var(--control-text); border: 1px solid var(--control-border); border-radius: 4px; }
+    input::placeholder, textarea::placeholder { color: var(--note); }
+    button { cursor: pointer; }
+    button:hover { background: var(--control-hover-bg); }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
     .billing { display: flex; align-items: center; gap: 0.5rem; }
-    .billing button[aria-pressed="true"] { background: #1f2937; color: #fff; }
-    .save { color: #047857; font-weight: 600; }
-    .note { color: #6b7280; font-size: 0.875rem; }
+    .billing button[aria-pressed="true"], #theme-toggle[aria-pressed="true"] { background: var(--control-pressed-bg); color: var(--control-pressed-text); }
+    .save { color: var(--save); font-weight: 600; }
+    .note { color: var(--note); font-size: 0.875rem; }
     #contact-status { min-height: 1.5rem; }
-    #contact-status.error { color: #b91c1c; }
-    #contact-status.success { color: #047857; }
+    #contact-status.error { color: var(--error); }
+    #contact-status.success { color: var(--success); }
   </style>
 </head>
 <body>
   <h1>Simple, transparent pricing</h1>
-  <div class="billing" role="group" aria-label="Billing period">
-    <button type="button" id="billing-monthly" aria-pressed="true">Monthly</button>
-    <button type="button" id="billing-annual" aria-pressed="false">Annual</button>
-    <span class="save">Save 20%</span>
+  <div class="controls">
+    <div class="billing" role="group" aria-label="Billing period">
+      <button type="button" id="billing-monthly" aria-pressed="true">Monthly</button>
+      <button type="button" id="billing-annual" aria-pressed="false">Annual</button>
+      <span class="save">Save 20%</span>
+    </div>
+    <button type="button" id="theme-toggle" aria-pressed="false">Dark mode</button>
   </div>
   <div class="plans">
     <div class="card">
@@ -76,6 +133,21 @@
 
       monthlyBtn.addEventListener("click", function () { setBilling(false); });
       annualBtn.addEventListener("click", function () { setBilling(true); });
+
+      var themeBtn = document.getElementById("theme-toggle");
+      var root = document.documentElement;
+
+      function syncThemeButton() {
+        themeBtn.setAttribute("aria-pressed", String(root.getAttribute("data-theme") === "dark"));
+      }
+
+      themeBtn.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("theme", next); } catch (e) {}
+        syncThemeButton();
+      });
+      syncThemeButton();
 
       var form = document.getElementById("contact-form");
       var status = document.getElementById("contact-status");
